@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Friendship Memory Gallery</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #111;
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    margin: 20px;
+}
+
+.upload-box {
+    border: 2px dashed #555;
+    padding: 20px;
+    margin: 20px;
+    cursor: pointer;
+    display: none;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 10px;
+}
+
+.gallery img, .gallery video {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.preview img, .preview video {
+    max-width: 90%;
+    max-height: 90%;
+}
+
+/* Password Screen */
+#lockScreen {
+    margin-top: 100px;
+}
+
+input {
+    padding: 10px;
+    font-size: 18px;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>📸 Friendship Memory Gallery</h1>
+
+<div id="lockScreen">
+    <p>Enter Password to Access</p>
+    <input type="password" id="passwordInput">
+    <button onclick="checkPassword()">Unlock</button>
+    <p id="error" style="color:red;"></p>
+</div>
+
+<div class="upload-box" onclick="fileInput.click()" id="uploadBox">
+    Click to Add Photos & Videos
+</div>
+
+<input type="file" id="fileInput" multiple accept="image/*,video/*" hidden>
+
+<div class="gallery" id="gallery"></div>
+<div class="preview" id="preview" onclick="closePreview()"></div>
+
+<script>
+
+const correctPassword = "2883";
+
+function checkPassword() {
+    const input = document.getElementById("passwordInput").value;
+
+    if (input === correctPassword) {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("uploadBox").style.display = "block";
+    } else {
+        document.getElementById("error").innerText = "Wrong password!";
+    }
+}
+
+const fileInput = document.getElementById("fileInput");
+const gallery = document.getElementById("gallery");
+const preview = document.getElementById("preview");
+
+fileInput.addEventListener("change", handleFiles);
+
+function handleFiles() {
+    const files = fileInput.files;
+
+    for (let file of files) {
+        const url = URL.createObjectURL(file);
+
+        let element;
+
+        if (file.type.startsWith("image")) {
+            element = document.createElement("img");
+            element.src = url;
+        } else if (file.type.startsWith("video")) {
+            element = document.createElement("video");
+            element.src = url;
+        } else {
+            continue;
+        }
+
+        element.onclick = () => openPreview(file, url);
+        gallery.appendChild(element);
+    }
+}
+
+function openPreview(file, url) {
+    preview.innerHTML = "";
+
+    let element;
+
+    if (file.type.startsWith("image")) {
+        element = document.createElement("img");
+    } else {
+        element = document.createElement("video");
+        element.controls = true;
+        element.autoplay = true;
+    }
+
+    element.src = url;
+    preview.appendChild(element);
+    preview.style.display = "flex";
+}
+
+function closePreview() {
+    preview.style.display = "none";
+}
+
+</script>
+
+</body>
+  </html>
